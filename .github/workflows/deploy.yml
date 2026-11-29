@@ -1,28 +1,63 @@
-name: Deploy to Cloudflare Pages
+﻿name: Deploy to Cloudflare Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  deployments: write
+
 jobs:
+  verify:
+    name: Verify deploy inputs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate static site inputs
+        run: |
+          set -euo pipefail
+          test -f index.md
+          test -d mw-xv
+          test -f mw-xv/guide/index.md
+          test -f wrangler.toml
+
   deploy:
-    runs-on: ubuntu-latest
+    name: Deploy
+    needs: verify
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       deployments: write
     steps:
-      - uses: actions/checkout@v4
-
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Assemble static site
         run: |
+          set -euo pipefail
           mkdir -p public
           cp index.md public/index.md
-          cp -R mw-core mw-dock mw-design mw-isp mw-stack mw-xv addons public/
-
+          cp -R mw-xv public/
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy public --project-name=mw-docs --branch=main
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
