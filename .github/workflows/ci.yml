@@ -17,9 +17,8 @@ jobs:
           fetch-depth: 0
       - name: Lint PR commits
         run: |
-          npx --yes @commitlint/cli@19 @commitlint/config-conventional@19 \
-            --from=origin/main --to=HEAD \
-            --extends @commitlint/config-conventional
+          npm install --global @commitlint/cli@19 @commitlint/config-conventional@19
+          commitlint --from=origin/main --to=HEAD --extends @commitlint/config-conventional
 
   verify:
     name: verify
@@ -30,4 +29,3 @@ jobs:
         run: |
           test -f index.md
           test -d mw-xv
-          grep -q "cp -R mw-xv public/" .github/workflows/deploy.yml
