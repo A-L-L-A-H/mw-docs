@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     name: Verify deploy inputs
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +27,7 @@ jobs:
   deploy:
     name: Deploy
     needs: verify
-    runs-on: [self-hosted, linux, x64, default]
+    runs-on: [self-hosted, Linux, X64, default]
     permissions:
       contents: read
       deployments: write
